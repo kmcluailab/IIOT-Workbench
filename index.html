@@ -1,11 +1,707 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INDUSTRIAL INTERNET OF THINGS (IIOT) Workbench</title>
+  <link rel="icon" type="image/png" href="Khwaja_Moinuddin_Chishti_Language_University_logo.png" />
+  <style>
+    :root {
+      --bg-color: #f5f7fa;
+      --text-color: #333;
+      --header-bg: #283593;
+      --main-bg: #ffffff;
+      --border-color: #ddd;
+      --hover-bg: #f0f4ff;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #1a1a1a;
+      --text-color: #e0e0e0;
+      --header-bg: #1e1e2e;
+      --main-bg: #2d2d2d;
+      --border-color: #444;
+      --hover-bg: #3a3a3a;
+      --shadow: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg-color);
+      margin: 0;
+      padding: 0;
+      color: var(--text-color);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .theme-toggle, .lang-select {
+      background: var(--main-bg);
+      color: var(--text-color);
+      border: 2px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover, .lang-select:hover {
+      background: var(--hover-bg);
+    }
+
+    header {
+      background-color: var(--header-bg);
+      color: white;
+      padding: 20px 20px 20px 100px;
+      text-align: center;
+      position: relative;
+      animation: slideInDown 1s ease;
+    }
+
+    header img.logo {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      height: 80px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 2em;
+      background-color: var(--main-bg);
+      animation: fadeIn 1.5s ease-in;
+      border-radius: 10px;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px var(--shadow);
+    }
+
+    .image-animated {
+      display: block;
+      max-width: 90%;
+      margin: 30px auto;
+      border-radius: 10px;
+      border: 4px solid var(--border-color);
+      box-shadow: 0 4px 12px var(--shadow);
+      animation: fadeInImage 2s ease-in-out;
+    }
+
+    h2 {
+      color: #1a237e;
+      margin-top: 40px;
+    }
+
+    [data-theme="dark"] h2 {
+      color: #7986cb;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin: 10px 0;
+      transition: background-color 0.3s ease;
+    }
+
+    li:hover {
+      background-color: var(--hover-bg);
+      padding-left: 5px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: var(--header-bg);
+      color: white;
+      margin-top: 40px;
+    }
+
+    footer a {
+      color: #7986cb;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .lang-hidden {
+      display: none;
+    }
+
+    @keyframes fadeInImage {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      
+      const button = document.querySelector('.theme-toggle');
+      button.textContent = newTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function changeLanguage(lang) {
+      // Hide all language elements
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        el.classList.add('lang-hidden');
+      });
+      
+      // Show selected language elements
+      document.querySelectorAll(`[data-lang="${lang}"]`).forEach(el => {
+        el.classList.remove('lang-hidden');
+      });
+      
+      // Update document language
+      document.documentElement.lang = lang;
+      localStorage.setItem('language', lang);
+    }
+
+    // Initialize theme and language on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      const savedLang = localStorage.getItem('language') || 'en';
+      
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      const themeButton = document.querySelector('.theme-toggle');
+      themeButton.textContent = savedTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      
+      changeLanguage(savedLang);
+      document.querySelector('.lang-select').value = savedLang;
+    });
+  </script>
 </head>
 <body>
-    <h1>IIOT-Workbench</h1>
+
+<div class="controls">
+  <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark</button>
+  <select class="lang-select" onchange="changeLanguage(this.value)">
+    <option value="en">English</option>
+    <option value="hi">हिंदी</option>
+    <option value="ur">اردو</option>
+  </select>
+</div>
+
+<header>
+  <p data-lang="en">Khwaja Moinuddin Chishti Language University</p>
+  <p data-lang="hi" class="lang-hidden">ख्वाजा मोइनुद्दीन चिश्ती भाषा विश्वविद्यालय</p>
+  <p data-lang="ur" class="lang-hidden">خواجہ معین الدین چشتی لینگویج یونیورسٹی</p>
+  <img src="Khwaja_Moinuddin_Chishti_Language_University_logo.png" alt="University Logo" class="logo">
+  <h1 data-lang="en">
+  INDUSTRIAL INTERNET OF THINGS (IIOT) WORKBENCH
+</h1>
+<h1 data-lang="hi" class="lang-hidden">
+  इंडस्ट्रियल इंटरनेट ऑफ थिंग्स (IIOT) वर्कबेंच
+</h1>
+<h1 data-lang="ur" class="lang-hidden">
+  انڈسٹریل انٹرنیٹ آف تھنگز (IIOT) ورک بینچ
+</h1>
+
+</header>
+
+<main>
+  <img class="image-animated" src="IIOT-Workbench.jpg" alt="IIOT Workbench Drone Image">
+
+  <section>
+    <h2 data-lang="en">Introduction</h2>
+    <h2 data-lang="hi" class="lang-hidden">परिचय</h2>
+    <h2 data-lang="ur" class="lang-hidden">تعارف</h2>
+    
+    <p data-lang="en">
+  The IIOT Workbench is designed to teach PLC programming using the 
+  <a href="https://www.deltaww.com/en-us/products/PLC-Programmable-Logic-Controllers/45" target="_blank">Delta DVP20EX2 PLC</a> 
+  and ladder logic. This system is ideal for learning real‑world input/output handling, analog/digital control, and programmable logic simulations.
+</p>
+<p data-lang="hi" class="lang-hidden">
+  IIOT वर्कबेंच को 
+  <a href="https://www.deltaww.com/en-us/products/PLC-Programmable-Logic-Controllers/45" target="_blank">Delta DVP20EX2 PLC</a> 
+  और लैडर लॉजिक का उपयोग करके PLC प्रोग्रामिंग सिखाने के लिए डिज़ाइन किया गया है। यह प्रणाली वास्तविक दुनिया के इनपुट/आउटपुट हैंडलिंग, एनालॉग/डिजिटल नियंत्रण और प्रोग्रामेबल लॉजिक सिमुलेशन सीखने के लिए आदर्श है।
+</p>
+<p data-lang="ur" class="lang-hidden">
+  IIOT ورک بینچ کو 
+  <a href="https://www.deltaww.com/en-us/products/PLC-Programmable-Logic-Controllers/45" target="_blank">Delta DVP20EX2 PLC</a> 
+  اور لیڈر لاجک کے ذریعے PLC پروگرامنگ سکھانے کے لیے تیار کیا گیا ہے۔ یہ نظام حقیقی دنیا کے ان پٹ/آؤٹ پٹ ہینڈلنگ، اینالاگ/ڈیجیٹل کنٹرول اور پروگرام ایبل لاجک سیمولیشن سیکھنے کے لیے بہترین ہے۔
+</p>
+
+<p data-lang="en">
+  It replicates industrial automation systems using safe and compact hardware that includes toggle switches, push buttons, LEDs, analog modules, and connection ports for sensors and actuators.
+</p>
+<p data-lang="hi" class="lang-hidden">
+  यह सुरक्षित और कॉम्पैक्ट हार्डवेयर का उपयोग करके औद्योगिक ऑटोमेशन सिस्टम की नकल करता है, जिसमें टॉगल स्विच, पुश बटन, एलईडी, एनालॉग मॉड्यूल और सेंसर व एक्ट्यूएटर के लिए कनेक्शन पोर्ट शामिल हैं।
+</p>
+<p data-lang="ur" class="lang-hidden">
+  یہ ایک محفوظ اور کمپیکٹ ہارڈویئر کا استعمال کرتے ہوئے صنعتی آٹومیشن سسٹمز کی نقل کرتا ہے، جس میں ٹوگل سوئچز، پش بٹنز، ایل ای ڈیز، اینالاگ ماڈیولز، اور سینسرز و ایکچیویٹرز کے لیے کنکشن پورٹس شامل ہیں۔
+</p>
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">Key Features</h2>
+    <h2 data-lang="hi" class="lang-hidden">मुख्य विशेषताएं</h2>
+    <h2 data-lang="ur" class="lang-hidden">اہم خصوصیات</h2>
+    <!-- English -->
+<ul data-lang="en">
+  <li>Modular IIoT training system for professionals and students</li>
+  <li>Supports MQTT, Modbus, HTTP/HTTPS, and other IIoT/cloud protocols</li>
+  <li>Includes a powerful PLC with:
+    <ul>
+      <li>16 digital inputs</li>
+      <li>12 digital outputs</li>
+      <li>4 analog inputs and 4 analog outputs</li>
+    </ul>
+  </li>
+  <li>Offers connectivity via USB, RS-485, CAN, and Ethernet</li>
+  <li>Features a 7” HMI touchscreen for easy interaction and visualization</li>
+  <li>Supports SCADA integration for data logging, alarms, and remote access</li>
+  <li>Enables mobile monitoring via smartphones and tablets</li>
+  <li>Allows real-time web SCADA interfaces and animations</li>
+  <li>Ergonomically designed for comfortable hands-on learning</li>
+  <li>Easily movable with castor wheels and locking mechanism</li>
+  <li>Built with a durable epoxy-coated metal frame</li>
+  <li>Safety features include MCB and RCCB with AC supply</li>
+  <li>Comes with organized patch cable holder and storage drawer</li>
+  <li>Ideal for learning wiring, panel maintenance, and troubleshooting</li>
+  <li>Supports collaborative learning with Ethernet switch connectivity</li>
+</ul>
+
+<!-- Hindi -->
+<ul data-lang="hi" class="lang-hidden">
+  <li>व्यवसायिकों और छात्रों के लिए मॉड्यूलर IIoT प्रशिक्षण प्रणाली</li>
+  <li>MQTT, Modbus, HTTP/HTTPS और अन्य IIoT/क्लाउड प्रोटोकॉल को समर्थन करता है</li>
+  <li>एक शक्तिशाली PLC शामिल है जिसमें:
+    <ul>
+      <li>16 डिजिटल इनपुट</li>
+      <li>12 डिजिटल आउटपुट</li>
+      <li>4 एनालॉग इनपुट और 4 एनालॉग आउटपुट</li>
+    </ul>
+  </li>
+  <li>USB, RS-485, CAN और Ethernet के माध्यम से कनेक्टिविटी प्रदान करता है</li>
+  <li>सुविधाजनक इंटरफ़ेस और विज़ुअलाइज़ेशन के लिए 7” HMI टचस्क्रीन</li>
+  <li>डेटा लॉगिंग, अलार्म और रिमोट एक्सेस के लिए SCADA एकीकरण का समर्थन करता है</li>
+  <li>स्मार्टफोन और टैबलेट के माध्यम से मोबाइल मॉनिटरिंग की सुविधा</li>
+  <li>रीयल-टाइम वेब SCADA इंटरफेस और एनिमेशन की अनुमति देता है</li>
+  <li>आरामदायक व्यावहारिक शिक्षा के लिए एर्गोनॉमिक डिज़ाइन</li>
+  <li>कास्टर व्हील्स और लॉकिंग तंत्र के साथ आसानी से स्थानांतरित किया जा सकता है</li>
+  <li>टिकाऊ एपॉक्सी-कोटेड मेटल फ्रेम से निर्मित</li>
+  <li>सुरक्षा विशेषताओं में MCB और RCCB के साथ AC सप्लाई शामिल</li>
+  <li>व्यवस्थित पैच केबल होल्डर और स्टोरेज ड्रॉअर के साथ आता है</li>
+  <li>वायरिंग, पैनल रखरखाव और ट्रबलशूटिंग सीखने के लिए आदर्श</li>
+  <li>Ethernet स्विच कनेक्टिविटी के साथ सहयोगात्मक शिक्षा का समर्थन करता है</li>
+</ul>
+
+<!-- Urdu -->
+<ul data-lang="ur" class="lang-hidden">
+  <li>پیشہ ور افراد اور طلباء کے لیے ماڈیولر IIoT ٹریننگ سسٹم</li>
+  <li>MQTT، Modbus، HTTP/HTTPS اور دیگر IIoT/کلاؤڈ پروٹوکول کی حمایت کرتا ہے</li>
+  <li>ایک طاقتور PLC شامل ہے جس میں:
+    <ul>
+      <li>16 ڈیجیٹل ان پٹ</li>
+      <li>12 ڈیجیٹل آؤٹ پٹ</li>
+      <li>4 اینالاگ ان پٹ اور 4 اینالاگ آؤٹ پٹ</li>
+    </ul>
+  </li>
+  <li>USB، RS-485، CAN، اور Ethernet کے ذریعے کنیکٹیویٹی فراہم کرتا ہے</li>
+  <li>آسان تعامل اور دیکھنے کے لیے 7” HMI ٹچ اسکرین</li>
+  <li>SCADA انضمام کے ذریعے ڈیٹا لاگنگ، الارم اور ریموٹ رسائی کو سپورٹ کرتا ہے</li>
+  <li>اسمارٹ فونز اور ٹیبلٹس کے ذریعے موبائل مانیٹرنگ کی اجازت دیتا ہے</li>
+  <li>ریئل ٹائم ویب SCADA انٹرفیس اور انیمیشنز کی سہولت</li>
+  <li>آرام دہ عملی سیکھنے کے لیے ایرگونومک ڈیزائن</li>
+  <li>کاسٹر وہیلز اور لاکنگ میکانزم کے ساتھ آسانی سے منتقل ہونے والا</li>
+  <li>پائیدار ایپوکسی کوٹیڈ میٹل فریم سے بنا ہوا</li>
+  <li>حفاظتی خصوصیات میں MCB اور RCCB کے ساتھ AC سپلائی شامل</li>
+  <li>منظم پیچ کیبل ہولڈر اور اسٹوریج دراز کے ساتھ آتا ہے</li>
+  <li>وائرنگ، پینل مینٹیننس اور خرابیوں کو دور کرنے کی تربیت کے لیے مثالی</li>
+  <li>Ethernet سوئچ کنیکٹیویٹی کے ساتھ مشترکہ سیکھنے کی سہولت فراہم کرتا ہے</li>
+</ul>
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">PLC Components & Specifications</h2>
+<h2 data-lang="hi" class="lang-hidden">PLC घटक और विनिर्देश</h2>
+<h2 data-lang="ur" class="lang-hidden">PLC کے اجزاء اور تفصیلات</h2>
+
+    
+    <ul data-lang="en">
+  <li>PLC Model: Delta DVP20EX2</li>
+  <li>Power Supply: 24V DC, 150mA</li>
+  <li>I/O: 16 DI, 12 DO, 4 AI, 4 AO</li>
+  <li>Protection: Short-circuit on 24V output</li>
+  <li>Inputs: 9 toggle switches + push-buttons</li>
+  <li>Outputs: 6×2 LED outputs + output sockets</li>
+  <li>Environment: 0–55°C, 5–95% humidity</li>
+  <li>Connectors: Terminal-based for easy patching</li>
+</ul>
+
+<ul data-lang="hi" class="lang-hidden">
+  <li>PLC मॉडल: Delta DVP20EX2</li>
+  <li>पावर सप्लाई: 24V DC, 150mA</li>
+  <li>I/O: 16 डिजिटल इनपुट, 12 डिजिटल आउटपुट, 4 एनालॉग इनपुट, 4 एनालॉग आउटपुट</li>
+  <li>सुरक्षा: 24V आउटपुट पर शॉर्ट-सर्किट सुरक्षा</li>
+  <li>इनपुट: 9 टॉगल स्विच + पुश-बटन</li>
+  <li>आउटपुट: 6×2 एलईडी आउटपुट + आउटपुट सॉकेट</li>
+  <li>पर्यावरण: 0–55°C तापमान, 5–95% आर्द्रता</li>
+  <li>कनेक्टर: आसान पैचिंग के लिए टर्मिनल-आधारित</li>
+</ul>
+
+<ul data-lang="ur" class="lang-hidden">
+  <li>PLC ماڈل: Delta DVP20EX2</li>
+  <li>پاور سپلائی: 24V DC، 150mA</li>
+  <li>I/O: 16 ڈیجیٹل ان پٹ، 12 ڈیجیٹل آؤٹ پٹ، 4 اینالاگ ان پٹ، 4 اینالاگ آؤٹ پٹ</li>
+  <li>تحفظ: 24V آؤٹ پٹ پر شارٹ سرکٹ تحفظ</li>
+  <li>ان پٹس: 9 ٹوگل سوئچز + پش بٹنز</li>
+  <li>آؤٹ پٹس: 6×2 ایل ای ڈی آؤٹ پٹس + آؤٹ پٹ ساکٹس</li>
+  <li>ماحول: 0–55°C درجہ حرارت، 5–95% نمی</li>
+  <li>کنیکٹرز: آسان پیچنگ کے لیے ٹرمینل بیسڈ</li>
+</ul>
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">Setup & Operation</h2>
+<h2 data-lang="hi" class="lang-hidden">सेटअप और संचालन</h2>
+<h2 data-lang="ur" class="lang-hidden">سیٹ اپ اور آپریشن</h2>
+    <ul data-lang="en">
+  <li>Connect 220V AC to the IIOT Trainer Power Input</li>
+  <li>Switch ON the system; LEDs (Y0–Y5) indicate output activity</li>
+  <li>Install and run WPL Soft on your Windows PC</li>
+  <li>Use X3 as START, X1 as STOP switch</li>
+  <li>Create ladder logic programs and download to PLC</li>
+  <li>Connect I/O devices to terminals using 4mm patch cords</li>
+</ul>
+
+<ul data-lang="hi" class="lang-hidden">
+  <li>IIOT ट्रेनर की पावर इनपुट से 220V AC कनेक्ट करें</li>
+  <li>सिस्टम चालू करें; LED (Y0–Y5) आउटपुट गतिविधि को दर्शाते हैं</li>
+  <li>अपने Windows PC पर WPL Soft इंस्टॉल और रन करें</li>
+  <li>X3 को START और X1 को STOP स्विच के रूप में उपयोग करें</li>
+  <li>लैडर लॉजिक प्रोग्राम बनाएं और उन्हें PLC में डाउनलोड करें</li>
+  <li>4mm पैच कॉर्ड का उपयोग करके टर्मिनल से I/O डिवाइस कनेक्ट करें</li>
+</ul>
+
+<ul data-lang="ur" class="lang-hidden">
+  <li>IIOT ٹرینر کی پاور ان پٹ سے 220V AC کنیکٹ کریں</li>
+  <li>سسٹم آن کریں؛ LED (Y0–Y5) آؤٹ پٹ کی سرگرمی ظاہر کرتے ہیں</li>
+  <li>اپنے Windows پی سی پر WPL Soft انسٹال کریں اور چلائیں</li>
+  <li>X3 کو START اور X1 کو STOP سوئچ کے طور پر استعمال کریں</li>
+  <li>لیڈر لاجک پروگرام بنائیں اور PLC میں ڈاؤن لوڈ کریں</li>
+  <li>4mm پیچ کارڈز کا استعمال کرتے ہوئے I/O ڈیوائسز کو ٹرمینلز سے جوڑیں</li>
+</ul>
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">Software Requirements</h2>
+<h2 data-lang="hi" class="lang-hidden">सॉफ़्टवेयर आवश्यकताएँ</h2>
+<h2 data-lang="ur" class="lang-hidden">سافٹ ویئر کی ضروریات</h2>
+
+    
+    <ul data-lang="en">
+  <li>OS: Windows 10 or above</li>
+  <li>RAM: Minimum 4GB</li>
+  <li>Hard Disk: 512GB+</li>
+  <li>Software: WPL Soft (Delta)</li>
+</ul>
+
+<ul data-lang="hi" class="lang-hidden">
+  <li>ऑपरेटिंग सिस्टम: Windows 10 या उससे ऊपर</li>
+  <li>RAM: न्यूनतम 4GB</li>
+  <li>हार्ड डिस्क: 512GB+</li>
+  <li>सॉफ़्टवेयर: WPL Soft (Delta)</li>
+</ul>
+
+<ul data-lang="ur" class="lang-hidden">
+  <li>آپریٹنگ سسٹم: Windows 10 یا اس سے جدید</li>
+  <li>RAM: کم از کم 4GB</li>
+  <li>ہارڈ ڈسک: 512GB+</li>
+  <li>سافٹ ویئر: WPL Soft (Delta)</li>
+</ul>
+
+
+  <section>
+    <h2 data-lang="en">Sample Programs or Experiments that can be performed on IIOT Workbench</h2>
+<h2 data-lang="hi" class="lang-hidden">IIOT वर्कबेंच पर किए जा सकने वाले नमूना प्रोग्राम या प्रयोग</h2>
+<h2 data-lang="ur" class="lang-hidden">IIOT ورک بینچ پر کیے جا سکنے والے نمونہ پروگرام یا تجربات</h2>
+    <div data-lang="en">
+  <h3>1. Logic Gate Simulation</h3>
+  <ul>
+    <li>Inputs: X1 (STOP), X3 (START), X5 (A), X6 (B)</li>
+    <li>Outputs: Y0 (based on X22, X23, X24 combination)</li>
+    <li>Gate Control Table:<br>
+      <code>000 → AND, 001 → OR, 010 → NOT, 011 → NAND, 100 → NOR, 101 → XOR, 110 → XNOR</code>
+    </li>
+  </ul>
+
+  <h3>2. LED Sequence</h3>
+  <ul>
+    <li>X3 = Start | X1 = Stop</li>
+    <li>Examples:
+      <ul>
+        <li>000 → Y0 glow</li>
+        <li>001 → Y0 glow, auto off</li>
+        <li>010 → Y1, Y3, Y5 blink</li>
+        <li>011 → Y0 ON after 5s, OFF after 2s</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>3. Analog Input (0–10V)</h3>
+  <ul>
+    <li>Input by potentiometer</li>
+    <li>Y0–Y4 outputs based on voltage range (2V, 4V, ..., 10V)</li>
+  </ul>
+
+  <h3>4. Analog Output (0–10V)</h3>
+  <ul>
+    <li>Digital Input → Analog Output Mapping</li>
+    <li>Y0–Y4 produce voltage via DAC based on input combination</li>
+  </ul>
+
+  <h3>5. Motor/Relay Control</h3>
+  <ul>
+    <li>X2 (sensor), X3 (start), X1 (stop)</li>
+    <li>Y0 controls contractor or audio indicator</li>
+    <li>Relays Y1–Y4 based on ladder logic</li>
+  </ul>
+
+  <h3>6. Timer & Counter</h3>
+  <ul>
+    <li>X2 → triggers count or time delay</li>
+    <li>Y0 turns ON after timer/count condition</li>
+  </ul>
+</div>
+
+<div data-lang="hi" class="lang-hidden">
+  <h3>1. लॉजिक गेट सिमुलेशन</h3>
+  <ul>
+    <li>इनपुट: X1 (स्टॉप), X3 (स्टार्ट), X5 (A), X6 (B)</li>
+    <li>आउटपुट: Y0 (X22, X23, X24 संयोजन पर आधारित)</li>
+    <li>गेट कंट्रोल टेबल:<br>
+      <code>000 → AND, 001 → OR, 010 → NOT, 011 → NAND, 100 → NOR, 101 → XOR, 110 → XNOR</code>
+    </li>
+  </ul>
+
+  <h3>2. एलईडी अनुक्रम</h3>
+  <ul>
+    <li>X3 = स्टार्ट | X1 = स्टॉप</li>
+    <li>उदाहरण:
+      <ul>
+        <li>000 → Y0 जलना</li>
+        <li>001 → Y0 जलना, स्वतः बंद</li>
+        <li>010 → Y1, Y3, Y5 ब्लिंक</li>
+        <li>011 → Y0 5 सेकंड बाद चालू, फिर 2 सेकंड बाद बंद</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>3. एनालॉग इनपुट (0–10V)</h3>
+  <ul>
+    <li>पोटेंशियोमीटर द्वारा इनपुट</li>
+    <li>Y0–Y4 आउटपुट वोल्टेज रेंज (2V, 4V, ..., 10V) पर आधारित</li>
+  </ul>
+
+  <h3>4. एनालॉग आउटपुट (0–10V)</h3>
+  <ul>
+    <li>डिजिटल इनपुट → एनालॉग आउटपुट मैपिंग</li>
+    <li>Y0–Y4 DAC द्वारा वोल्टेज आउटपुट देते हैं</li>
+  </ul>
+
+  <h3>5. मोटर/रिले नियंत्रण</h3>
+  <ul>
+    <li>X2 (सेंसर), X3 (स्टार्ट), X1 (स्टॉप)</li>
+    <li>Y0 कॉन्ट्रैक्टर या ऑडियो इंडिकेटर को नियंत्रित करता है</li>
+    <li>Y1–Y4 रिले लैडर लॉजिक पर आधारित होते हैं</li>
+  </ul>
+
+  <h3>6. टाइमर और काउंटर</h3>
+  <ul>
+    <li>X2 → गिनती या समय विलंब को ट्रिगर करता है</li>
+    <li>Y0 टाइमर/काउंटर शर्त पूरी होने पर चालू होता है</li>
+  </ul>
+</div>
+
+
+<div data-lang="ur" class="lang-hidden">
+  <h3>1. لاجک گیٹ سیمولیشن</h3>
+  <ul>
+    <li>ان پٹ: X1 (اسٹاپ)، X3 (اسٹارٹ)، X5 (A)، X6 (B)</li>
+    <li>آؤٹ پٹ: Y0 (X22، X23، X24 کمبی نیشن کی بنیاد پر)</li>
+    <li>گیٹ کنٹرول جدول:<br>
+      <code>000 → AND، 001 → OR، 010 → NOT، 011 → NAND، 100 → NOR، 101 → XOR، 110 → XNOR</code>
+    </li>
+  </ul>
+
+  <h3>2. ایل ای ڈی سلسلہ</h3>
+  <ul>
+    <li>X3 = اسٹارٹ | X1 = اسٹاپ</li>
+    <li>مثالیں:
+      <ul>
+        <li>000 → Y0 روشن</li>
+        <li>001 → Y0 روشن، خود بند</li>
+        <li>010 → Y1، Y3، Y5 چمکیں</li>
+        <li>011 → Y0 پانچ سیکنڈ بعد آن، دو سیکنڈ بعد آف</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>3. اینالاگ ان پٹ (0–10V)</h3>
+  <ul>
+    <li>پوٹینشیو میٹر سے ان پٹ</li>
+    <li>Y0–Y4 آؤٹ پٹ وولٹیج رینج (2V, 4V, ..., 10V) پر مبنی</li>
+  </ul>
+
+  <h3>4. اینالاگ آؤٹ پٹ (0–10V)</h3>
+  <ul>
+    <li>ڈیجیٹل ان پٹ → اینالاگ آؤٹ پٹ میپنگ</li>
+    <li>Y0–Y4 DAC کے ذریعے وولٹیج فراہم کرتے ہیں</li>
+  </ul>
+
+  <h3>5. موٹر/رِیلے کنٹرول</h3>
+  <ul>
+    <li>X2 (سینسر)، X3 (اسٹارٹ)، X1 (اسٹاپ)</li>
+    <li>Y0 کانٹریکٹر یا آڈیو انڈیکیٹر کو کنٹرول کرتا ہے</li>
+    <li>Y1–Y4 ریلے لیڈر لاجک پر مبنی ہیں</li>
+  </ul>
+
+  <h3>6. ٹائمر اور کاؤنٹر</h3>
+  <ul>
+    <li>X2 → کاؤنٹ یا وقت کی تاخیر کو متحرک کرتا ہے</li>
+    <li>Y0 ٹائمر/کاؤنٹر کی شرط پوری ہونے پر آن ہوتا ہے</li>
+  </ul>
+</div>
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">Applications & Learning</h2>
+    <h2 data-lang="hi" class="lang-hidden">अनुप्रयोग और सीखना</h2>
+    <h2 data-lang="ur" class="lang-hidden">ایپلیکیشنز اور تعلیم</h2>
+    <h2 data-lang="en">Applications</h2>
+<ul data-lang="en">
+  <li>Used to simulate real industrial automation systems</li>
+  <li>Helps connect sensors and devices to the cloud</li>
+  <li>Allows remote monitoring and control using mobile apps</li>
+  <li>Supports industrial communication protocols like MQTT, Modbus, HTTP/HTTPS</li>
+  <li>Useful for learning PLC programming and motor control</li>
+  <li>Enables creating real-time dashboards using SCADA systems</li>
+  <li>Can be connected with other workbenches for teamwork and projects</li>
+</ul>
+
+<h2 data-lang="hi" class="lang-hidden">अनुप्रयोग</h2>
+<ul data-lang="hi" class="lang-hidden">
+  <li>वास्तविक औद्योगिक ऑटोमेशन सिस्टम का अनुकरण करने के लिए उपयोग किया जाता है</li>
+  <li>सेंसर और डिवाइस को क्लाउड से जोड़ने में मदद करता है</li>
+  <li>मोबाइल ऐप्स का उपयोग करके रिमोट मॉनिटरिंग और नियंत्रण की अनुमति देता है</li>
+  <li>MQTT, Modbus, HTTP/HTTPS जैसे औद्योगिक प्रोटोकॉल को सपोर्ट करता है</li>
+  <li>PLC प्रोग्रामिंग और मोटर नियंत्रण सीखने के लिए उपयोगी</li>
+  <li>SCADA सिस्टम का उपयोग करके रीयल-टाइम डैशबोर्ड बनाने में सक्षम</li>
+  <li>टीमवर्क और परियोजनाओं के लिए अन्य वर्कबेंच से जोड़ा जा सकता है</li>
+</ul>
+
+<h2 data-lang="ur" class="lang-hidden">استعمالات</h2>
+<ul data-lang="ur" class="lang-hidden">
+  <li>حقیقی صنعتی آٹومیشن سسٹمز کی نقل کے لیے استعمال ہوتا ہے</li>
+  <li>سینسرز اور ڈیوائسز کو کلاؤڈ سے جوڑنے میں مدد کرتا ہے</li>
+  <li>موبائل ایپس کے ذریعے ریموٹ مانیٹرنگ اور کنٹرول کی اجازت دیتا ہے</li>
+  <li>MQTT، Modbus، HTTP/HTTPS جیسے صنعتی پروٹوکول کو سپورٹ کرتا ہے</li>
+  <li>PLC پروگرامنگ اور موٹر کنٹرول سیکھنے کے لیے مفید</li>
+  <li>SCADA سسٹمز کے ذریعے حقیقی وقت کے ڈیش بورڈ بنانے میں مدد دیتا ہے</li>
+  <li>دوسرے ورک بینچز کے ساتھ جڑ کر گروپ پراجیکٹس میں معاون</li>
+</ul>
+
+    
+   <h2 data-lang="en">Learning Outcomes</h2>
+<ul data-lang="en">
+  <li>Learn how to program PLCs using ladder logic</li>
+  <li>Practice wiring sensors, switches, and relays</li>
+  <li>Design HMI touch screens for machines</li>
+  <li>Build SCADA dashboards for live data monitoring</li>
+  <li>Control motors using VFD through PLCs</li>
+  <li>Understand cloud data logging and alarms</li>
+  <li>Gain skills in troubleshooting and electrical safety</li>
+</ul>
+
+<h2 data-lang="hi" class="lang-hidden">अधिगम परिणाम</h2>
+<ul data-lang="hi" class="lang-hidden">
+  <li>लैडर लॉजिक का उपयोग करके PLC प्रोग्राम करना सीखें</li>
+  <li>सेंसर, स्विच और रिले की वायरिंग का अभ्यास करें</li>
+  <li>मशीनों के लिए HMI टच स्क्रीन डिज़ाइन करें</li>
+  <li>लाइव डेटा मॉनिटरिंग के लिए SCADA डैशबोर्ड बनाएं</li>
+  <li>PLC के माध्यम से VFD का उपयोग करके मोटर नियंत्रित करें</li>
+  <li>क्लाउड डेटा लॉगिंग और अलार्म को समझें</li>
+  <li>ट्रबलशूटिंग और विद्युत सुरक्षा में कौशल प्राप्त करें</li>
+</ul>
+
+<h2 data-lang="ur" class="lang-hidden"> سیکھنے کے نتائج</h2>
+<ul data-lang="ur" class="lang-hidden">
+  <li>لیڈر لاجک کے ذریعے PLC پروگرام کرنا سیکھیں</li>
+  <li>سینسرز، سوئچز، اور ریلے کی وائرنگ کی مشق کریں</li>
+  <li>مشینوں کے لیے HMI ٹچ اسکرینز ڈیزائن کریں</li>
+  <li>لائیو ڈیٹا کی نگرانی کے لیے SCADA ڈیش بورڈ بنائیں</li>
+  <li>PLC کے ذریعے VFD کا استعمال کرتے ہوئے موٹرز کو کنٹرول کریں</li>
+  <li>کلاؤڈ ڈیٹا لاگنگ اور الارم کو سمجھیں</li>
+  <li>ٹربل شوٹنگ اور الیکٹریکل سیفٹی کی مہارتیں حاصل کریں</li>
+</ul>
+
+  </section>
+</main>
+
+<footer>
+  <p data-lang="en">
+    Developer: Akash Gupta | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="en">
+    Under the Supervision of <strong>Dr. Shan E Fatima</strong>, Assistant Professor, Department of CSE
+  </p>
+
+  <p data-lang="hi" class="lang-hidden">
+    डेवलपर: आकाश गुप्ता | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="hi" class="lang-hidden">
+    <strong>डॉ. शान ई. फातिमा</strong>, सहायक प्रोफेसर, कंप्यूटर साइंस एंड इंजीनियरिंग विभाग के पर्यवेक्षण में
+  </p>
+
+  <p data-lang="ur" class="lang-hidden">
+    ڈیولپر: آکاش گپتا | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="ur" class="lang-hidden">
+    <strong>ڈاکٹر شان ای فاطمہ</strong>، اسسٹنٹ پروفیسر، ڈیپارٹمنٹ آف سی ایس ای کی نگرانی میں
+  </p>
+</footer>
+
+
 </body>
 </html>

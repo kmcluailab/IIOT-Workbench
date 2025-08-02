@@ -1,0 +1,39 @@
+{
+  "project": {
+    "name": "IIOT Workbench – PLC Training Kit Webpage",
+    "description": "A single-page static educational website explaining the INDUSTRIAL INTERNET OF THINGS (IIOT) Workbench, its hardware, PLC programming setup, example ladder logic programs, and learning objectives.",
+    "version": "1.0.0",
+    "author": {
+      "name": "Akash Gupta",
+      "github": "https://github.com/saysky2",
+      "linkedin": "https://www.linkedin.com/in/saysky2"
+    },
+    "contributors": [],
+    "files": [
+      "index.html",
+      "Khwaja_Moinuddin_Chishti_Language_University_logo.png",
+      "README.md",
+      "project.json"
+    ],
+    "features": [
+      "Delta DVP20EX2 PLC specifications and setup",
+      "Digital and analog I/O explanation",
+      "Hardware connection and safety procedure",
+      "Sample ladder logic programs (gates, timers, counters)",
+      "Analog signal handling and motor/relay control"
+    ],
+    "technologies": [
+      "HTML5",
+      "CSS3",
+      "JavaScript (optional)"
+    ],
+    "hosting": {
+      "recommended": [
+        "GitHub Pages",
+        "Netlify",
+        "Vercel"
+      ]
+    },
+    "license": "MIT"
+  }
+}
